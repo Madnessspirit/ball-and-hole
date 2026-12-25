@@ -1,0 +1,66 @@
+Table 1. Share of exact instances (%), 200 instances per cell
+
+family concentric                  inside                crossing                    hard             
+       shor exact lifted exact shor exact lifted exact shor exact lifted exact shor exact lifted exact
+n                                                                                                     
+2           100.0        100.0      100.0        100.0       85.0        100.0       20.0        100.0
+3           100.0        100.0      100.0        100.0       90.0        100.0       22.0        100.0
+4           100.0        100.0      100.0        100.0       95.5        100.0       21.5        100.0
+5           100.0        100.0      100.0        100.0       96.5        100.0       25.0        100.0
+6           100.0        100.0      100.0        100.0       95.5        100.0       25.5        100.0
+
+
+Table 2. Larger run on crossing holes
+
+          instances  shor_fails  lifted_fails  largest_lifted_gap
+n family                                                         
+2 hard         2000        1617             4        1.190199e-02
+  thin         2000         937             9        1.514182e-02
+3 hard         2000        1519             2        1.573915e-03
+  thin         2000         817             5        1.481145e-03
+4 hard         2000        1511             0        1.078899e-08
+  thin         2000         793             1        1.611560e-05
+5 hard          500         378             0        9.734192e-09
+  thin          500         183             2        1.553619e-03
+6 hard          200         144             0        8.012576e-09
+  thin          200          68             0        1.861435e-08
+
+
+All failures of the lifted relaxation
+
+  run  n family  seed        r  negative eigenvalues  lifted gap
+large  2   hard  2034 0.380967                     1    0.006208
+large  2   hard  2484 0.406400                     1    0.011902
+large  2   hard  2588 0.674381                     1    0.005488
+large  2   hard  2846 0.618377                     1    0.009554
+large  2   thin  1434 0.954164                     1    0.000022
+large  2   thin  1784 0.360251                     1    0.001055
+large  2   thin  1865 0.617437                     1    0.007418
+large  2   thin  2288 0.706885                     1    0.003079
+large  2   thin  2446 0.442506                     1    0.015142
+large  2   thin  2543 0.404680                     1    0.006096
+large  2   thin  2600 0.645122                     1    0.000055
+large  2   thin  2892 0.872395                     1    0.003537
+large  2   thin  2900 0.560639                     1    0.000466
+large  3   hard  2091 0.479815                     1    0.001574
+large  3   hard  2349 0.603236                     1    0.000023
+large  3   thin  1756 0.768928                     1    0.000455
+large  3   thin  2192 0.888410                     1    0.000028
+large  3   thin  2428 0.794567                     1    0.000022
+large  3   thin  2615 0.890374                     1    0.000121
+large  3   thin  2688 0.926367                     1    0.001481
+large  4   thin  2949 0.899938                     1    0.000016
+large  5   thin  1090 0.789877                     1    0.001554
+large  5   thin  1132 0.881026                     1    0.000130
+
+
+Checks
+
+instances: 17400 (small run 4000, large run 13400)
+n = 2, grid minus Gurobi: between -3.1e-08 and 1.0e-04
+most negative gap (should be about 0): -2.3e-07
+exact value but matrix not rank one, small run: Shor 5, lifted 16
+Shor exact on the hard family: 23%
+lifted failures: 23, with one negative eigenvalue: 23, with r >= 1: 0
+
+

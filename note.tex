@@ -1,0 +1,160 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.9cm,top=1.6cm,bottom=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\newcommand{\R}{\mathbb{R}}
+\DeclareMathOperator{\tr}{tr}
+\newtheorem*{claim}{Claim}
+
+\title{\vspace{-1.2cm}\Large When is Burer's relaxation exact for a ball with a hole?}
+\author{Maxence Gabillon, ESSEC Business School}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{The question}
+
+Burer's lifted relaxation is exact for two balls, after a small modification. The question here, suggested by Dr Shengding Sun, is what happens when one of the two balls is replaced by the complement of a ball:
+\[
+\min_{x\in\R^n}\ x^\top Qx+2q^\top x\qquad\text{subject to}\qquad \|x\|\le 1,\quad \|x-c\|\ge r .
+\]
+So we minimise a quadratic over the unit ball with a round hole removed. I compared the Shor relaxation and the lifted relaxation with the true optimum, on many random instances and on small examples.
+
+In short: if the hole is inside the ball, Shor is already exact. If the hole crosses the sphere, Shor often fails, and the lifted relaxation is much better but still not exact. The radius of the hole seems to matter: failures are easy to build when $r<1$ and rare when $r\ge1$.
+
+\section{What I computed}
+
+\textbf{Shor.} Replace $xx^\top$ by a matrix $X$ with $\begin{pmatrix}1&x^\top\\x&X\end{pmatrix}\succeq0$, and impose $\tr X\le 1$ and $\tr X-2c^\top x+\|c\|^2\ge r^2$.
+
+\textbf{Lifted.} I used equation (3) of Kılınç-Karzan and Sun~[1]. The matrix $Z$ stands for $ww^\top$ with $w=(x,t,1)$ and $t=\|x\|^2$. Each ball has a vector $d$ with $d^\top w=r^2-\|x-c\|^2$. For the hole this number must be $\le 0$, so I simply replaced $d$ by $-d$:
+\[
+d_1=(0,\,-1,\,1),\qquad d_2=-(2c,\,-1,\,r^2-\|c\|^2).
+\]
+The constraints are then those of [1]: $Z\succeq0$, $Z_{n+2,n+2}=1$, $\tr Z_{1:n,1:n}=Z_{n+1,n+2}$, the two second-order cone constraints $PZd_1,\,PZd_2\in\mathcal L^{n+2}$, and $d_1^\top Zd_2\ge0$. This sign change is my own reading of the problem, so please tell me if you had something else in mind.
+
+\textbf{True optimum.} Gurobi, which solves the nonconvex problem globally. For $n=2$ I also checked it with a fine grid.
+
+I call a relaxation \emph{exact} on an instance when its relative gap to the optimum is below $10^{-6}$. The random instances have $n=2,\dots,6$, a random $q$, a $Q$ with between $1$ and $n$ negative eigenvalues, and four positions for the hole: same centre as the ball, strictly inside, crossing the sphere, and a harder version of crossing where the hole covers the minimiser over the full ball.
+
+\section{Where it works}
+
+\begin{center}
+\begin{tabular}{c cc cc cc cc}
+\toprule
+ & \multicolumn{2}{c}{same centre}&\multicolumn{2}{c}{inside}&\multicolumn{2}{c}{crossing}&\multicolumn{2}{c}{crossing, hard}\\
+$n$&Shor&lifted&Shor&lifted&Shor&lifted&Shor&lifted\\
+\midrule
+2 & 100 & 100 & 100 & 100 & 85.0 & 100 & 20.0 & 100 \\
+3 & 100 & 100 & 100 & 100 & 90.0 & 100 & 22.0 & 100 \\
+4 & 100 & 100 & 100 & 100 & 95.5 & 100 & 21.5 & 100 \\
+5 & 100 & 100 & 100 & 100 & 96.5 & 100 & 25.0 & 100 \\
+6 & 100 & 100 & 100 & 100 & 95.5 & 100 & 25.5 & 100 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small Share of exact instances, in \%. Each cell is 200 random instances.}
+\end{center}
+
+\textbf{Hole inside the ball.} Shor is exact every time. This is not a surprise: Yang, Anstreicher and Burer~[3] proved that when the relaxation is tight for a set, removing ellipsoids that lie inside it only costs one linear constraint each. The relaxation is tight for one ball, so this covers the first two columns.
+
+\textbf{Hole crossing the sphere.} That theorem no longer applies, and Shor fails often. The lifted relaxation was exact on all 2000 random instances with a crossing hole, while Shor was exact on only 23\% of the hard ones.
+
+\section{Where it fails}
+
+Random instances are too kind, so I ran a larger search on crossing holes only: the hard family again, and a ``thin'' family where $Q$ has one negative eigenvalue whose eigenvector points roughly towards the hole. Among 13\,400 instances the lifted relaxation failed 23 times, with relative gaps between $1.6\cdot10^{-5}$ and $0.015$ (13 failures for $n=2$, 7 for $n=3$, 1 for $n=4$, 2 for $n=5$, none for $n=6$, where I ran fewer instances). In all 23 cases $Q$ has exactly one negative eigenvalue and $r<1$, although about 39\% of the instances have $r\ge1$. A separate search was needed to find a failure with $r\ge1$ (Example 3 below).
+
+Three examples small enough to look at:
+
+\begin{center}
+\small\sloppy
+\begin{tabular}{l l l c c c}
+\toprule
+ & objective & hole & optimum & Shor & lifted\\
+\midrule
+1 ($n=1$) & $-x^2-0.6x$ & $c=0.8,\ r=0.4$ & $-0.4000$ & $-1.5550$ & $-0.7030$\\
+2 ($n=2$) & $-0.2x_1^2+2x_2^2-0.2x_1$ & $c=(0.6,0),\ r=0.6$ & $0$ & $-0.3667$ & $-0.0311$\\
+3 ($n=2$) & $-0.15x_1^2+1.5x_2^2-0.1x_1+0.1x_2$ & $c=(1.2,0.9),\ r=1.3$ & $-0.0532$ & $-0.2196$ & $-0.0590$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.62\textwidth]{results/examples.pdf}
+
+{\small The feasible set is shaded. In Example 2 there are two minimisers, and the relaxation ends up between them.}
+\end{center}
+
+\section{Why the radius matters}
+
+Example 1 can be understood by hand. Take $n=1$ and $c>0$, with the hole crossing the sphere. The feasible set is the interval $[-1,b]$ with $b=c-r$, and the other end of the hole is $e=c+r>1$.
+
+\begin{claim}
+For $n=1$ and a crossing hole, the lifted relaxation is exact for every objective if and only if $r\ge1$.
+\end{claim}
+
+\begin{proof}
+A quadratic that is nonnegative on $[-1,b]$ is a sum of squares plus a nonnegative multiple of $f(x)=(x+1)(b-x)$. So the only question is whether the relaxation can prove that $f\ge0$. For $n=1$ its dual proves exactly the inequalities of the form
+\[
+\sigma_0+\sigma_1(1-x^2)+\sigma_2(x-b)(x-e)+\lambda(1-x^2)(x-b)(x-e),
+\]
+with $\lambda\ge0$ and $\sigma_i$ sums of squares, of degree at most $4$ for $\sigma_0$ and $2$ for $\sigma_1,\sigma_2$. The dual optimum is attained, because the feasible set has an interior.
+
+\emph{If $r\ge1$}, the following identity does it, since all its coefficients are nonnegative:
+\[
+2(1+b)\,f(x)=\tfrac{r-1}{r}(x+1)^2(x-b)^2+(x-b)^2(1-x^2)+\tfrac1r(x+1)^2(x-b)(x-e).
+\]
+
+\emph{If $r<1$}, suppose $f$ has such a form. Since $f(-1)=f(b)=0$, every term vanishes at $-1$ and at $b$. This forces $\sigma_0=m(x+1)^2(x-b)^2$, $\sigma_1=l(x-b)^2$ and $\sigma_2=k(x+1)^2$ with $m,l,k\ge0$. Divide by $(x+1)(x-b)$ and compare the values at $x=1$, at $x=-1$, and the coefficients of $x^2$:
+\[
+k(e-1)=\tfrac12+m(1-b),\qquad l(1+b)+\lambda(1+e)=\tfrac12,\qquad m+k=l+\lambda .
+\]
+The first gives $m+k\ge\frac{1}{2(e-1)}$ and the second gives $l+\lambda\le\frac{1}{2(1+b)}$. Hence $1+b\le e-1$, that is $2r\ge2$, a contradiction.
+\end{proof}
+
+\begin{center}
+\includegraphics[width=0.42\textwidth]{results/dimension_one.pdf}
+
+{\small Computed gap for $n=1$ and the objective $f$. It reaches zero at $r=1$, as the claim says.}
+\end{center}
+
+\textbf{Larger $n$.} One half survives: \emph{for every $n$ and every crossing hole with $r<1$, some objective makes the lifted relaxation inexact.} Put $c$ on the first axis and take $f(x_1)+K(x_2^2+\dots+x_n^2)$ with $K\ge\frac{2}{e-1}$. Its true minimum is still $0$, because a feasible point with $x_1>b$ has $x_2^2+\dots+x_n^2\ge(x_1-b)(e-x_1)$. But the bad solution of dimension one, completed with zeros, is still feasible for the relaxation. Example 2 is built this way. The other half does not survive: Example 3 fails with $r=1.3$.
+
+The same argument applies to the full second level of the moment hierarchy: for $n=1$ it has the same constraints as the lifted relaxation, and the solution can again be completed with zeros. So going to the second level does not repair the case $r<1$.
+
+\section{Conclusion}
+
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Hole inside the ball: Shor is enough.
+\item Hole crossing the sphere: the lifted relaxation is far better than Shor, and exact on almost all random instances, but not always.
+\item If the hole crosses the sphere and is smaller than the ball ($r<1$), there is always an objective for which it fails. If $r\ge1$ it is exact for $n=1$, and can fail for $n\ge2$, although I found this only rarely.
+\end{itemize}
+
+What is proved here is only Section 5. The rest is numerical. The solver works to about $10^{-8}$, and for about 2\% of the relaxations it reports a slightly lower accuracy, so I cannot say anything about gaps below $10^{-6}$.
+
+\section{Questions}
+
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item Is replacing $d$ by $-d$ the relaxation you had in mind?
+\item For $r\ge1$ and $n\ge2$, what is the right condition? In every failure I found, $Q$ has exactly one negative eigenvalue. Is that necessary?
+\item In dimension one, adding the inequality $(x+1)(b-x)\ge0$ repairs everything. It says that $x$ lies between the far end of the ball and the edge of the hole. Is there a version of this in $\R^n$? It could be the ``twist'' for one ball and one complement.
+\item Burer's twist for two balls, $d_1^\top Zd_2=0$ together with $t\ge\|x\|^2$, does not carry over: $t$ can then be taken equal to $1$, and part of the hole becomes invisible. Is there another way to use $t$?
+\item For ellipsoids, Burer's paper~[2, Section 4.2] already has a relaxation with $n$ squared terms, and it solves all 212 test instances he tried. Should I start from that one?
+\end{enumerate}
+
+\section*{References}
+\small\sloppy
+[1] F. Kılınç-Karzan, S. Sun. On the strength of Burer's lifted convex relaxation to quadratic programming with ball constraints. arXiv:2407.14992.
+
+[2] S. Burer. A slightly lifted convex relaxation for nonconvex quadratic programming with ball constraints. arXiv:2303.01624.
+
+[3] B. Yang, K. Anstreicher, S. Burer. Quadratic programs with hollows. \emph{Mathematical Programming} 170, 541--553, 2018.
+
+\medskip
+\emph{Code: \texttt{relaxations.py} (the relaxations), \texttt{experiment.py} (the tables), \texttt{counterexamples.py} (the examples and figures).}
+\end{document}
